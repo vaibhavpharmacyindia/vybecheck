@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}analysis / {{ results.original_filename }} / VybeCheck{% endblock %}
+{% block body %}
+
+<!-- Navigation -->
+<nav class="nav">
+    <div class="nav__inner">
+        <a href="/" class="nav__logo">
+            <span class="nav__logo-icon"></span>
+            VybeCheck
+        </a>
+        <a href="/dashboard" class="btn btn--ghost-outlined btn--sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            back to studio
+        </a>
+    </div>
+</nav>
+
+<main class="analysis">
+    <!-- Header -->
+    <div class="analysis__header">
+        <h1 class="analysis__filename">{{ results.original_filename }}</h1>
+        <div class="analysis__meta">
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> {{ results.duration_seconds }}s</span>
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/></svg> {{ results.key }}</span>
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> {{ results.tempo_bpm }} bpm</span>
+        </div>
+    </div>
+
+    <!-- Score Gauge -->
+    <div class="gauge-section">
+        <div class="gauge" id="virality-gauge" data-score="{{ results.virality_score }}">
+            <svg viewBox="0 0 200 200" class="gauge__svg">
+                <defs>
+                    <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#bf5af2"/>
+                        <stop offset="50%" stop-color="#2997ff"/>
+                        <stop offset="100%" stop-color="#30d158"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="85" class="gauge__track"/>
+                <circle cx="100" cy="100" r="85" class="gauge__progress" id="gauge-progress"
+                        stroke-dasharray="0 534" transform="rotate(-90 100 100)"/>
+            </svg>
+            <div class="gauge__inner">
+                <span class="gauge__score" id="gauge-score">0</span>
+                <span class="gauge__label">virality score</span>
+            </div>
+        </div>
+        <div class="gauge__verdict gauge__verdict--{{ results.verdict_class }}">
+            <span>{{ results.verdict_emoji }}</span>
+            <span>{{ results.verdict }}</span>
+        </div>
+    </div>
+
+    <!-- Waveform -->
+    <div class="waveform-section">
+        <h2 class="section-title">waveform</h2>
+        <div class="waveform-container">
+            <canvas id="waveform-canvas" width="1000" height="120"></canvas>
+        </div>
+    </div>
+
+    <!-- Metrics -->
+    <div class="metrics-section">
+        <h2 class="section-title">breakdown</h2>
+        <div class="metrics-grid">
+            <div class="metric-card" data-score="{{ results.danceability_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--purple">♪</div>
+                    <span class="metric-card__value">{{ results.danceability_score }}</span>
+                </div>
+                <h3 class="metric-card__title">danceability</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--purple" style="width:0%"></div></div>
+                <p class="metric-card__desc">beat strength and rhythmic regularity</p>
+            </div>
+            <div class="metric-card" data-score="{{ results.energy_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--red">⚡</div>
+                    <span class="metric-card__value">{{ results.energy_score }}</span>
+                </div>
+                <h3 class="metric-card__title">energy</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--red" style="width:0%"></div></div>
+                <p class="metric-card__desc">overall intensity and loudness</p>
+            </div>
+            <div class="metric-card" data-score="{{ results.mood_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--amber">☼</div>
+                    <span class="metric-card__value">{{ results.mood_score }}</span>
+                </div>
+                <h3 class="metric-card__title">mood / positivity</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--amber" style="width:0%"></div></div>
+                <p class="metric-card__desc">spectral brightness and tonal warmth</p>
+            </div>
+            <div class="metric-card" data-score="{{ results.tempo_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--cyan">⏱</div>
+                    <span class="metric-card__value">{{ results.tempo_score }}</span>
+                </div>
+                <h3 class="metric-card__title">tempo fit</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--cyan" style="width:0%"></div></div>
+                <p class="metric-card__desc">proximity to viral sweet spot (120-128 bpm)</p>
+            </div>
+            <div class="metric-card" data-score="{{ results.hook_strength_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--emerald">🎯</div>
+                    <span class="metric-card__value">{{ results.hook_strength_score }}</span>
+                </div>
+                <h3 class="metric-card__title">hook strength</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--emerald" style="width:0%"></div></div>
+                <p class="metric-card__desc">spectral contrast and memorability</p>
+            </div>
+            <div class="metric-card" data-score="{{ results.production_score }}">
+                <div class="metric-card__header">
+                    <div class="metric-card__icon metric-card__icon--pink">⬡</div>
+                    <span class="metric-card__value">{{ results.production_score }}</span>
+                </div>
+                <h3 class="metric-card__title">production quality</h3>
+                <div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--pink" style="width:0%"></div></div>
+                <p class="metric-card__desc">mix clarity and tonal richness</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights -->
+    {% if results.insights %}
+    <div class="insights-section">
+        <h2 class="section-title">insights</h2>
+        <div class="insights-list">
+            {% for insight in results.insights %}
+            <div class="insight-card">
+                <span class="insight-card__icon">💡</span>
+                <p class="insight-card__text">{{ insight }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="analysis__actions">
+        <a href="/dashboard" class="btn btn--primary">analyze another track</a>
+    </div>
+</main>
+
+<footer class="footer">vybecheck. built for artists, by artists.</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const waveformData = {{ results.waveform | tojson }};
+    const viralityScore = {{ results.virality_score }};
+    VybeCheck.initAnalysis(waveformData, viralityScore);
+</script>
+{% endblock %}

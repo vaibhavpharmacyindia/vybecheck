@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}vybecheck / decode your sound{% endblock %}
+{% block body %}
+
+<!-- Animated Canvas Background -->
+<canvas id="bg-canvas" class="canvas-bg"></canvas>
+
+<!-- Navigation -->
+<nav class="nav">
+    <div class="nav__inner">
+        <div class="nav__logo">
+            <span class="nav__logo-icon"></span>
+            vybecheck
+        </div>
+        <div class="nav__links">
+            <button class="nav__link" id="hiw-trigger">how it works</button>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <h1 class="hero__title anim-fade" style="animation-delay:0.3s">
+            <span class="hero__title-gradient anim-gradient">viral dna.</span><br>decoded.
+        </h1>
+
+        <div class="hero__cta anim-fade" style="animation-delay:0.6s">
+            <form id="upload-form" enctype="multipart/form-data" action="/upload-public" method="post">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <input type="file" id="file-input" name="audio" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac" hidden>
+                <div id="upload-content">
+                    <button type="button" class="btn btn--outline" id="upload-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                        upload your track
+                    </button>
+                    <p class="hero__formats">mp3 / wav / flac / ogg / m4a</p>
+                </div>
+                <div id="upload-progress" style="display:none;"></div>
+            </form>
+        </div>
+
+        <p class="hero__hint anim-fade" style="animation-delay:0.8s">
+            <a href="#" id="hiw-link">see how it works</a>
+        </p>
+    </div>
+</section>
+
+<!-- Full-page Progress Overlay -->
+<div class="progress-overlay" id="progress-overlay">
+    <div class="progress-overlay__content">
+        <div class="progress-waveform">
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+            <div class="progress-waveform__bar"></div>
+        </div>
+        <h2 class="progress-overlay__title">checking virality</h2>
+        <div class="progress-bar">
+            <div class="progress-bar__track">
+                <div class="progress-bar__fill" id="progress-fill"></div>
+            </div>
+            <span class="progress-bar__pct" id="progress-pct">0%</span>
+        </div>
+        <p class="progress-overlay__step" id="progress-step">uploading audio...</p>
+    </div>
+</div>
+
+<!-- How It Works Panel -->
+<div class="hiw-panel" id="hiw-panel">
+    <div class="hiw-panel__backdrop" id="hiw-backdrop"></div>
+    <div class="hiw-panel__content">
+        <button class="hiw-panel__close" id="hiw-close">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <h2 class="hiw-panel__title">how it works</h2>
+        <div class="hiw-steps">
+            <div class="hiw-step">
+                <span class="hiw-step__num">01</span>
+                <div>
+                    <h3 class="hiw-step__title">upload</h3>
+                    <p class="hiw-step__text">drop any audio file. we accept mp3, wav, flac, and more.</p>
+                </div>
+            </div>
+            <div class="hiw-step">
+                <span class="hiw-step__num">02</span>
+                <div>
+                    <h3 class="hiw-step__title">analyze</h3>
+                    <p class="hiw-step__text">our engine scores your track across six dimensions of virality.</p>
+                </div>
+            </div>
+            <div class="hiw-step">
+                <span class="hiw-step__num">03</span>
+                <div>
+                    <h3 class="hiw-step__title">release</h3>
+                    <p class="hiw-step__text">get a score and insights before you drop your next track.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer footer--transparent">vybecheck</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    VybeCheck.initPublicUpload();
+    VybeCheck.initParticles();
+
+    // Upload button
+    document.getElementById('upload-btn').addEventListener('click', () => document.getElementById('file-input').click());
+
+    // How it works panel
+    const panel = document.getElementById('hiw-panel');
+    const openHiw = () => panel.classList.add('hiw-panel--open');
+    const closeHiw = () => panel.classList.remove('hiw-panel--open');
+    document.getElementById('hiw-trigger').addEventListener('click', openHiw);
+    document.getElementById('hiw-link').addEventListener('click', (e) => { e.preventDefault(); openHiw(); });
+    document.getElementById('hiw-close').addEventListener('click', closeHiw);
+    document.getElementById('hiw-backdrop').addEventListener('click', closeHiw);
+</script>
+{% endblock %}

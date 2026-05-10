@@ -1,0 +1,10 @@
+.env
+__pycache__/
+*.pyc
+*.db
+*.sqlite3
+*.mp4
+test_tone.wav
+uploads/
+venv/
+.venv/

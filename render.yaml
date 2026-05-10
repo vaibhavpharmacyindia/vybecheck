@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: vybecheck
+    runtime: docker
+    plan: free
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: MAX_ANALYSES_PER_WEEK
+        value: "3"
+      - key: MAX_FILE_SIZE_MB
+        value: "50"

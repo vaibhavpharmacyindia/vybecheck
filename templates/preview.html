@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}preview / {{ results.original_filename }} / VybeCheck{% endblock %}
+{% block body %}
+
+<!-- Navigation -->
+<nav class="nav">
+    <div class="nav__inner">
+        <a href="/" class="nav__logo">
+            <span class="nav__logo-icon"></span>
+            VybeCheck
+        </a>
+    </div>
+</nav>
+
+<!-- Analysis Preview -->
+<main class="analysis">
+    <!-- Header -->
+    <div class="analysis__header">
+        <h1 class="analysis__filename">{{ results.original_filename }}</h1>
+        <div class="analysis__meta">
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> {{ results.duration_seconds }}s</span>
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/></svg> {{ results.key }}</span>
+            <span class="meta-tag"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg> {{ results.tempo_bpm }} bpm</span>
+        </div>
+    </div>
+
+    <!-- Virality Score (VISIBLE) -->
+    <div class="gauge-section">
+        <div class="gauge" id="virality-gauge" data-score="{{ results.virality_score }}">
+            <svg viewBox="0 0 200 200" class="gauge__svg">
+                <defs>
+                    <linearGradient id="gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#bf5af2"/>
+                        <stop offset="50%" stop-color="#2997ff"/>
+                        <stop offset="100%" stop-color="#30d158"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="100" cy="100" r="85" class="gauge__track"/>
+                <circle cx="100" cy="100" r="85" class="gauge__progress" id="gauge-progress"
+                        stroke-dasharray="0 534" transform="rotate(-90 100 100)"/>
+            </svg>
+            <div class="gauge__inner">
+                <span class="gauge__score" id="gauge-score">0</span>
+                <span class="gauge__label">virality score</span>
+            </div>
+        </div>
+        <div class="gauge__verdict gauge__verdict--{{ results.verdict_class }}">
+            <span>{{ results.verdict_emoji }}</span>
+            <span>{{ results.verdict }}</span>
+        </div>
+    </div>
+
+    <!-- Waveform (VISIBLE) -->
+    <div class="waveform-section">
+        <h2 class="section-title">waveform</h2>
+        <div class="waveform-container">
+            <canvas id="waveform-canvas" width="1000" height="120"></canvas>
+        </div>
+    </div>
+
+    <!-- LOCKED SECTION: Metrics (Blurred) -->
+    <div class="locked-section">
+        <div class="locked-overlay">
+            <div class="locked-overlay__content">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                <h3 class="locked-overlay__title">sign in to unlock full report</h3>
+                <p class="locked-overlay__text">get the complete breakdown with danceability, energy, mood, hook strength, production quality, and personalized insights.</p>
+
+                {% if dev_mode %}
+                <form class="locked-login" id="locked-login-form">
+                    <input type="text" class="dev-login__input" id="locked-dev-name" placeholder="your artist name" required autocomplete="off" maxlength="50">
+                    <button type="submit" class="btn btn--primary">unlock full report</button>
+                </form>
+                {% else %}
+                <div id="g_id_onload"
+                     data-client_id="{{ google_client_id }}"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleAuth"
+                     data-auto_prompt="false">
+                </div>
+                <div class="g_id_signin"
+                     data-type="standard"
+                     data-shape="pill"
+                     data-theme="filled_black"
+                     data-text="signin_with"
+                     data-size="large">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Blurred metrics preview -->
+        <div class="locked-blur">
+            <div class="metrics-section">
+                <h2 class="section-title">breakdown</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card"><div class="metric-card__header"><div class="metric-card__icon metric-card__icon--purple">♪</div><span class="metric-card__value">{{ results.danceability_score }}</span></div><h3 class="metric-card__title">danceability</h3><div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--purple" style="width: {{ results.danceability_score }}%"></div></div></div>
+                    <div class="metric-card"><div class="metric-card__header"><div class="metric-card__icon metric-card__icon--red">⚡</div><span class="metric-card__value">{{ results.energy_score }}</span></div><h3 class="metric-card__title">energy</h3><div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--red" style="width: {{ results.energy_score }}%"></div></div></div>
+                    <div class="metric-card"><div class="metric-card__header"><div class="metric-card__icon metric-card__icon--amber">☺</div><span class="metric-card__value">{{ results.mood_score }}</span></div><h3 class="metric-card__title">mood</h3><div class="metric-bar"><div class="metric-bar__fill metric-bar__fill--amber" style="width: {{ results.mood_score }}%"></div></div></div>
+                </div>
+            </div>
+            <div class="insights-section">
+                <h2 class="section-title">insights</h2>
+                <div class="insights-list">
+                    <div class="insight-card"><span class="insight-card__icon">💡</span><p class="insight-card__text">sign in to see personalized insights about your track.</p></div>
+                    <div class="insight-card"><span class="insight-card__icon">💡</span><p class="insight-card__text">unlock detailed analysis of hook strength and production quality.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer class="footer">vybecheck. built for artists, by artists.</footer>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const waveformData = {{ results.waveform | tojson }};
+    const viralityScore = {{ results.virality_score }};
+    VybeCheck.initAnalysis(waveformData, viralityScore);
+
+    {% if dev_mode %}
+    const lockedForm = document.getElementById('locked-login-form');
+    if (lockedForm) {
+        lockedForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('locked-dev-name').value.trim();
+            if (name) VybeCheck.devLogin(name);
+        });
+    }
+    {% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}your studio / VybeCheck{% endblock %}
+{% block body %}
+
+<nav class="nav">
+    <div class="nav__inner">
+        <a href="/" class="nav__logo"><span class="nav__logo-icon"></span> VybeCheck</a>
+        <div class="nav__user">
+            {% if session.user_picture %}
+            <img class="nav__avatar" src="{{ session.user_picture }}" alt="" referrerpolicy="no-referrer">
+            {% else %}
+            <div class="nav__avatar nav__avatar--placeholder">{{ session.user_name[0]|upper }}</div>
+            {% endif %}
+            <span class="nav__name">{{ session.user_name }}</span>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn btn--ghost-outlined btn--sm">sign out</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="dashboard">
+    <div class="dashboard__header">
+        <div>
+            <h1 class="dashboard__title">your studio</h1>
+            <p class="dashboard__subtitle">upload tracks and discover their viral potential.</p>
+        </div>
+        <div class="dashboard__quota">
+            <div class="quota-ring">
+                <svg viewBox="0 0 48 48" class="quota-ring__svg">
+                    <defs>
+                        <linearGradient id="quota-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#bf5af2"/>
+                            <stop offset="100%" stop-color="#2997ff"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="24" cy="24" r="20" class="quota-ring__bg"/>
+                    <circle cx="24" cy="24" r="20" class="quota-ring__fill"
+                            stroke-dasharray="{{ (remaining / max_analyses * 125.7)|round(1) }} 125.7"/>
+                </svg>
+                <span class="quota-ring__count">{{ remaining }}</span>
+            </div>
+            <div>
+                <span class="quota-label__num">{{ remaining }}/{{ max_analyses }}</span>
+                <span class="quota-label__text">analyses this week</span>
+            </div>
+        </div>
+    </div>
+
+    {% if remaining > 0 %}
+    <div class="upload-zone" id="upload-zone">
+        <form id="upload-form" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+            <input type="file" id="file-input" name="audio" accept=".mp3,.wav,.flac,.ogg,.m4a,.aac" hidden>
+            <div id="upload-content">
+                <div class="upload-zone__icon">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                </div>
+                <h3 class="upload-zone__title">drop your track here</h3>
+                <p class="upload-zone__text">or click to browse / mp3, wav, flac, ogg, m4a / 50mb max</p>
+            </div>
+            <div id="upload-progress" style="display:none;">
+                <div class="loader">
+                    <div class="loader__bar"></div><div class="loader__bar"></div><div class="loader__bar"></div><div class="loader__bar"></div><div class="loader__bar"></div>
+                </div>
+                <h3 class="upload-zone__title">analyzing your track...</h3>
+                <p class="upload-zone__text" id="progress-text">processing audio waveform</p>
+            </div>
+        </form>
+    </div>
+    {% else %}
+    <div class="upload-zone upload-zone--disabled">
+        <div class="upload-zone__icon">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        </div>
+        <h3 class="upload-zone__title">weekly limit reached</h3>
+        <p class="upload-zone__text">you've used all {{ max_analyses }} analyses this week.</p>
+    </div>
+    {% endif %}
+
+    {% if analyses %}
+    <section class="history" style="margin-top: 56px;">
+        <h2 class="history__title">recent</h2>
+        <div class="history__grid">
+            {% for a in analyses %}
+            <a href="/analysis/{{ a.id }}" class="history-card">
+                <div class="history-card__score {% if a.virality_score >= 75 %}history-card__score--high{% elif a.virality_score >= 50 %}history-card__score--mid{% else %}history-card__score--low{% endif %}">
+                    {{ a.virality_score }}
+                </div>
+                <div class="history-card__info">
+                    <div class="history-card__name">{{ a.filename }}</div>
+                    <div class="history-card__date">{{ a.created_at[:16].replace('T', ' / ') }}</div>
+                </div>
+                <svg class="history-card__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</main>
+
+<footer class="footer">vybecheck. built for artists, by artists.</footer>
+
+{% endblock %}
+{% block scripts %}<script>VybeCheck.initUpload();</script>{% endblock %}
